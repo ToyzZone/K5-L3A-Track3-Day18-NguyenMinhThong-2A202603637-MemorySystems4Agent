@@ -1,0 +1,25 @@
+$ LLM_PROVIDER=ollama LLM_MODEL=qwen2.5:3b <venv-live>/bin/python lab/src/benchmark.py --live
+# venv-live: python 3.12 + requirements.txt + langchain-ollama 1.2.0 (langchain-core 1.8.5), ollama 0.x local, no API key
+Day18 memory benchmark - mode: live ollama/qwen2.5:3b
+compact_threshold_tokens=600 keep_messages=4
+
+## Standard (10 conversations, 101 turns, 14 recall questions)
+
+| Agent    | Agent tokens only   | Prompt tokens processed   | Cross-session recall   | Response quality   | Memory growth (bytes)   | Compactions   |
+|----------|---------------------|---------------------------|------------------------|--------------------|-------------------------|---------------|
+| Baseline | 5283                | 22593                     | 0.214                  | 2.49               | 0                       | 0             |
+| Advanced | 6038                | 32366                     | 0.964                  | 4.89               | 648                     | 3             |
+Baseline provider-reported input tokens: 33066
+Advanced provider-reported input tokens: 49990
+
+## Long-Context Stress (1 conversations, 16 turns, 3 recall questions)
+
+| Agent    | Agent tokens only   | Prompt tokens processed   | Cross-session recall   | Response quality   | Memory growth (bytes)   | Compactions   |
+|----------|---------------------|---------------------------|------------------------|--------------------|-------------------------|---------------|
+| Baseline | 4047                | 30733                     | 0.000                  | 2.00               | 0                       | 0             |
+| Advanced | 3298                | 9338                      | 1.000                  | 5.00               | 426                     | 19            |
+Baseline provider-reported input tokens: 35191
+Advanced provider-reported input tokens: 12033
+
+Quality = 3 x expected-fact coverage + 1 if <= 60 tokens + 1 if no 'unknown' dodge (0-5).
+LLM_PROVIDER=ollama LLM_MODEL=qwen2.5:3b $SP/venv-live/bin/python  --live  5.72s user 0.71s system 0% cpu 13:35.30 total
